@@ -1,22 +1,35 @@
 const form = document.querySelector('form')
 const button = document.querySelector('button')
 const input = document.getElementById('pokemon')
-let pokemonCache = localStorage.getItem('pokemon') ? JSON.parse(localStorage.getItem('pokemon')) : []
-
-localStorage.setItem('pokemon', JSON.stringify(pokemonCache))
-const data = JSON.parse(localStorage.getItem('pokemon'))
 
 form.addEventListener('submit', function (e) {
     e.preventDefault();
 
     const cachedData = localStorage.getItem(input.value);
-    if (cachedData) {
-        const parsed = JSON.parse(cachedData);
-        console.log(parsed);
+    const cachedSpeciesData = localStorage.getItem(input.value + "Species");
+    if (cachedData && cachedSpeciesData) {
+        const parsedSpecies = JSON.parse(cachedSpeciesData);
+        const parsedData = JSON.parse(cachedData);
         console.log("cached");
-        displayPokemonInfo(parsed);
+        displayPokemonInfo(parsedSpecies);
+        displayPokemonImage(parsedData);
     } else {
         console.log(input.value);
+        
+        fetch("http://pokeapi.co/api/v2/pokemon-species/" + input.value)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Count not fetch resource");
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log(data);
+                localStorage.setItem(input.value + "Species", JSON.stringify(data));
+                displayPokemonInfo(data);        
+            })
+            .catch(error => console.error('Error fetching pokemon data: ', error));
+        
         fetch("http://pokeapi.co/api/v2/pokemon/" + input.value)
             .then(response => {
                 if (!response.ok) {
@@ -27,9 +40,8 @@ form.addEventListener('submit', function (e) {
             .then(data => {
                 console.log("Fetched");
                 console.log(data);
-                pokemonCache.push(input.value)
                 localStorage.setItem(input.value, JSON.stringify(data))
-                displayPokemonInfo(data);
+                displayPokemonImage(data);
             })
             .catch(error => console.error('Error fetching pokemon data: ', error));
     }
@@ -40,8 +52,17 @@ function displayPokemonInfo(data) {
     pokemonDiv.innerHTML = '';
     const pokemonElement = document.createElement('div');
     pokemonElement.innerHTML = `
-        <h2>${data.species.name}</h2>
-        <img src="${data.sprites.front_default}" />
+        <h2>${data.name}</h2>
+        <p>${data.flavor_text_entries[0].flavor_text}</p>
     `;
     pokemonDiv.appendChild(pokemonElement);
+}
+
+function displayPokemonImage(data) {
+    const pokemonDiv = document.getElementById('pokemon-info');
+    const pokemonImageElement = document.createElement('div');
+    pokemonImageElement.innerHTML = `
+        <img src="${data.sprites.front_default}" />
+    `;
+    pokemonDiv.appendChild(pokemonImageElement);
 }
