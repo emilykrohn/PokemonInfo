@@ -14,6 +14,7 @@ form.addEventListener('submit', function (e) {
         const parsed = JSON.parse(cachedData);
         console.log(parsed);
         console.log("cached");
+        displayPokemonInfo(parsed);
     } else {
         console.log(input.value);
         fetch("http://pokeapi.co/api/v2/pokemon/" + input.value)
@@ -28,7 +29,19 @@ form.addEventListener('submit', function (e) {
                 console.log(data);
                 pokemonCache.push(input.value)
                 localStorage.setItem(input.value, JSON.stringify(data))
+                displayPokemonInfo(data);
             })
             .catch(error => console.error('Error fetching pokemon data: ', error));
     }
 });
+
+function displayPokemonInfo(data) {
+    const pokemonDiv = document.getElementById('pokemon-info');
+    pokemonDiv.innerHTML = '';
+    const pokemonElement = document.createElement('div');
+    pokemonElement.innerHTML = `
+        <h2>${data.species.name}</h2>
+        <img src="${data.sprites.front_default}" />
+    `;
+    pokemonDiv.appendChild(pokemonElement);
+}
