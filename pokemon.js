@@ -16,7 +16,7 @@ form.addEventListener('submit', function (e) {
     } else {
         console.log(input.value);
         
-        fetch("http://pokeapi.co/api/v2/pokemon-species/" + input.value)
+        fetch("https://pokeapi.co/api/v2/pokemon-species/" + input.value)
             .then(response => {
                 if (!response.ok) {
                     throw new Error("Count not fetch resource");
@@ -30,7 +30,7 @@ form.addEventListener('submit', function (e) {
             })
             .catch(error => console.error('Error fetching pokemon data: ', error));
         
-        fetch("http://pokeapi.co/api/v2/pokemon/" + input.value)
+        fetch("https://pokeapi.co/api/v2/pokemon/" + input.value)
             .then(response => {
                 if (!response.ok) {
                     throw new Error("Count not fetch resource");
