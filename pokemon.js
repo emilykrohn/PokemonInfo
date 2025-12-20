@@ -10,9 +10,9 @@ form.addEventListener('submit', function (e) {
     e.preventDefault();
 
     const cachedData = localStorage.getItem(input.value);
-    console.log(cachedData);
     if (cachedData) {
         const parsed = JSON.parse(cachedData);
+        console.log(parsed);
         console.log("cached");
     } else {
         console.log(input.value);
@@ -27,7 +27,7 @@ form.addEventListener('submit', function (e) {
                 console.log("Fetched");
                 console.log(data);
                 pokemonCache.push(input.value)
-                localStorage.setItem(input.value, JSON.stringify(pokemonCache))
+                localStorage.setItem(input.value, JSON.stringify(data))
             })
             .catch(error => console.error('Error fetching pokemon data: ', error));
     }
